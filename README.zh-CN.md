@@ -4,12 +4,9 @@
 
 # WDEM
 
-### 一个 Profile，就够了。
+### 用一份 Profile 搭好 Windows 开发环境
 
-机器会漂移，清单会过期。WDEM 把 Windows 开发环境变成声明式工作流。<br>
-你只需描述终点，Task DAG 会安排好抵达那里的每一步。
-
-**最终目标：为 Windows 工作站提供 Terraform 级的计划与收敛能力，以及 Dev Box 级的使用体验。**
+先查看哪些工具已满足版本要求，再按依赖顺序安装或配置尚未达标的工具。支持图形界面和命令行。
 
 [![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?logo=windows11&logoColor=white)](https://www.microsoft.com/windows)
 [![.NET](https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
@@ -18,11 +15,9 @@
 [![Release](https://img.shields.io/github/v/release/JasonLiCSHI/WDEM?display_name=tag&sort=semver)](https://github.com/JasonLiCSHI/WDEM/releases/latest)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-**Profile 说明要什么 · DAG 决定先后 · Workflow 负责怎么做 · Runtime 保证安全执行**
-
 <p>
-  <a href="https://github.com/JasonLiCSHI/WDEM/releases/latest"><strong>下载 WDEM</strong></a>
-  · <a href="#profile-就是产品定义">认识 Profile</a>
+  <a href="https://github.com/JasonLiCSHI/WDEM/releases/latest"><strong>下载 Windows x64 安装包</strong></a>
+  · <a href="#快速开始">试用 C# 示例</a>
   · <a href="./docs/ARCHITECTURE.md">阅读架构文档</a>
 </p>
 
@@ -33,6 +28,43 @@
 > 安装程序是命令式的，环境应该是声明式的。
 
 ![WDEM Task 工作台，展示必须任务、工作流步骤、合规状态、操作按钮、进度与结构化日志](docs/assets/wdem-dashboard.png)
+
+## 快速开始
+
+已发布的 [C# 开发者 Profile](profiles/csharp-developer.json) 会检测 Visual Studio Professional 2026 和 JetBrains ReSharper。可以先查看缺少哪些工具，无需立即安装。
+
+### GUI
+
+1. [下载](https://github.com/JasonLiCSHI/WDEM/releases/latest)并运行 Windows x64 安装包，无需另外安装 .NET 运行时。
+2. 从开始菜单以管理员身份启动 WDEM。先审阅 Profile，再确认信任，WDEM 才会运行检测命令。
+3. 查看哪些工具已满足要求、哪些还需安装或更新。只有主动启动工作流，WDEM 才会开始安装或更新工具。
+
+界面语言与安装时的选择一致，支持英语和简体中文。
+
+### CLI
+
+如果安装时已将 `wdem.exe` 加入 PATH，请以管理员身份打开新的 PowerShell 窗口。确认信任前请先审阅 Profile。
+
+```powershell
+# 列出可用 Profile
+wdem profiles
+
+# 检查已安装版本，不执行安装
+wdem inspect --profile csharp-developer
+
+# 准备好后执行必选任务
+wdem apply --profile csharp-developer
+
+# 执行 ReSharper 任务及其依赖任务
+wdem apply --profile csharp-developer --task resharper
+
+# 审阅 Profile 后非交互执行，失败时重试一次
+wdem apply --profile csharp-developer --yes --retries 1 --trust-profile
+```
+
+使用 `Ctrl+C` 安全取消。用户取消不会触发自动重试，已经满足版本要求的 Task 也不会重复安装。
+
+如果 WDEM 帮你节省了配置时间，欢迎点个 Star，让更多人发现它。
 
 ## 不再盯着安装程序发呆
 
@@ -201,41 +233,6 @@ WDEM 的核心刻意采用纯领域驱动设计，并在外围建立清晰的 Cl
 声明式转换支持 `always`、`activitiesSucceeded`、`activitiesFailed`、`taskSatisfied` 和 `taskNotSatisfied`。代码扩展可以继承 `WorkflowActivity` 并使用自定义转换谓词。`ITaskWorkflowProvider` 选择或构建状态图，`ITaskRuntime` 继续充当执行适配器。状态图会在执行前验证，并受 `maxTransitions` 限制。
 
 完整约束请参阅 [MVP 需求](docs/MVP_REQUIREMENTS.md)，模块边界与状态模型请参阅[架构指南](docs/ARCHITECTURE.md)。
-
-## 快速开始
-
-### GUI
-
-从开始菜单启动 WDEM。应用会自动：
-
-1. 从发版时确定的 Source 加载第一个 Profile；
-2. 请求用户信任当前 Profile 内容；
-3. 检测本地环境，并分开显示必选与可选 Tasks；
-4. 展示依赖、Pre/Post 步骤、目标版本、实时进度和详细输出；
-5. 根据最新 Task 快照启用启动、取消和选择操作。
-
-UI 会跟随安装时选择的语言。英文安装提供完整英文界面，简体中文安装提供完整中文界面。
-
-### CLI
-
-```powershell
-# 列出可用 Profile
-wdem profiles
-
-# 检查当前环境
-wdem inspect --profile csharp-developer
-
-# 执行必选 Task 和选中的可选 Task
-wdem apply --profile csharp-developer --select visual-studio,resharper
-
-# 执行一个 Task 及其依赖闭包
-wdem apply --profile csharp-developer --task resharper
-
-# 审阅 Profile 后非交互执行，失败时重试一次
-wdem apply --profile csharp-developer --yes --retries 1 --trust-profile
-```
-
-使用 `Ctrl+C` 安全取消。用户取消不会触发自动重试，已经满足版本要求的 Task 也不会重复安装。
 
 ## 安装
 
