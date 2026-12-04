@@ -4,12 +4,9 @@
 
 # WDEM
 
-### One Profile is all you need.
+### Set up a Windows developer workstation from one Profile.
 
-Machines drift. Checklists rot. WDEM turns a Windows workstation into a declarative workflow.<br>
-Describe the destination once; let the Task DAG take care of the journey.
-
-**The north star: Terraform-grade planning and convergence with a Dev Box-grade experience for Windows workstations.**
+See which tools already meet the required versions, then install or configure what's missing, in dependency order. Use the GUI or CLI.
 
 [![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?logo=windows11&logoColor=white)](https://www.microsoft.com/windows)
 [![.NET](https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
@@ -18,11 +15,9 @@ Describe the destination once; let the Task DAG take care of the journey.
 [![Release](https://img.shields.io/github/v/release/JasonLiCSHI/WDEM?display_name=tag&sort=semver)](https://github.com/JasonLiCSHI/WDEM/releases/latest)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-**Profile says what · DAG decides when · Workflow knows how · Runtime executes safely**
-
 <p>
-  <a href="https://github.com/JasonLiCSHI/WDEM/releases/latest"><strong>Download WDEM</strong></a>
-  · <a href="#a-profile-is-the-product-definition">Meet the Profile</a>
+  <a href="https://github.com/JasonLiCSHI/WDEM/releases/latest"><strong>Download for Windows x64</strong></a>
+  · <a href="#get-started">Try the C# example</a>
   · <a href="./docs/ARCHITECTURE.md">Read the architecture</a>
 </p>
 
@@ -33,6 +28,43 @@ Describe the destination once; let the Task DAG take care of the journey.
 > Installers are imperative. Environments should be declarative.
 
 ![WDEM task dashboard showing required tasks, workflow steps, compliance state, controls, progress, and structured logs](docs/assets/wdem-dashboard.png)
+
+## Get started
+
+The published [C# developer Profile](profiles/csharp-developer.json) checks for Visual Studio Professional 2026 and JetBrains ReSharper. Start with detection: you can see what's missing before installing either tool.
+
+### GUI
+
+1. [Download](https://github.com/JasonLiCSHI/WDEM/releases/latest) and run the Windows x64 setup. No .NET runtime installation is needed.
+2. Launch WDEM as administrator from the Start menu. Review the Profile before trusting it so WDEM can run its detection commands.
+3. Check which tools already meet the Profile and which need work. WDEM installs or updates tools only when you start the workflow.
+
+The UI follows the language selected during installation: English or Simplified Chinese.
+
+### CLI
+
+If you added `wdem.exe` to PATH during setup, open a new PowerShell window as administrator. Review the Profile before accepting the trust prompt.
+
+```powershell
+# List available Profiles
+wdem profiles
+
+# Check installed versions without applying changes
+wdem inspect --profile csharp-developer
+
+# Apply the required Tasks when ready
+wdem apply --profile csharp-developer
+
+# Run ReSharper and its prerequisites
+wdem apply --profile csharp-developer --task resharper
+
+# Run non-interactively after reviewing the Profile, with one retry
+wdem apply --profile csharp-developer --yes --retries 1 --trust-profile
+```
+
+Use `Ctrl+C` to cancel safely. User cancellation never triggers an automatic retry, and a Task whose version requirement is already satisfied is not reinstalled.
+
+If WDEM saves you setup time, consider starring the repository so others can find it.
 
 ## Stop babysitting installers
 
@@ -201,41 +233,6 @@ Schema v2 adds declarative state composition when a Task needs branching, recove
 Declarative transitions support `always`, `activitiesSucceeded`, `activitiesFailed`, `taskSatisfied`, and `taskNotSatisfied`. Code extensions can derive from `WorkflowActivity` and use custom transition predicates. `ITaskWorkflowProvider` selects or builds the state graph, while `ITaskRuntime` remains the execution adapter. The state graph is validated before execution and bounded by `maxTransitions`.
 
 See the [MVP requirements](docs/MVP_REQUIREMENTS.md) for complete constraints and the [architecture guide](docs/ARCHITECTURE.md) for module boundaries and the state model.
-
-## Get started
-
-### GUI
-
-Launch WDEM from the Start menu. The application automatically:
-
-1. loads the first Profile from the release-defined Source;
-2. asks the user to trust the current Profile content;
-3. detects the local environment and separates Required from Optional Tasks;
-4. presents dependencies, Pre/Post steps, target versions, live progress, and detailed output;
-5. enables start, cancel, and selection actions from the latest Task snapshots.
-
-The UI follows the language selected during installation. An English installation uses a fully English interface; a Simplified Chinese installation uses a fully Chinese interface.
-
-### CLI
-
-```powershell
-# List available Profiles
-wdem profiles
-
-# Inspect the current environment
-wdem inspect --profile csharp-developer
-
-# Apply Required Tasks and selected Optional Tasks
-wdem apply --profile csharp-developer --select visual-studio,resharper
-
-# Run one Task and its dependency closure
-wdem apply --profile csharp-developer --task resharper
-
-# Run non-interactively after reviewing the Profile, with one retry
-wdem apply --profile csharp-developer --yes --retries 1 --trust-profile
-```
-
-Use `Ctrl+C` to cancel safely. User cancellation never triggers an automatic retry, and a Task whose version requirement is already satisfied is not reinstalled.
 
 ## Install
 
